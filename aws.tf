@@ -46,11 +46,11 @@ resource "aws_instance" "pds" {
   subnet_id                   = aws_subnet.pds_subnet.id
   vpc_security_group_ids      = [aws_security_group.pds_sg.id]
   associate_public_ip_address = true
-  ami                         = "ami-01f9496e9ba9ddb61"
+  ami                         = aws_ami.instance_from_snapshot_ami.id
 
   root_block_device {
     volume_size           = 30
-    volume_type           = "gp2"
+    volume_type           = "gp3"
     delete_on_termination = false
     tags = {
       Name = "pds-root"
@@ -72,6 +72,6 @@ resource "aws_instance" "pds" {
       user_data,
       key_name
     ]
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
