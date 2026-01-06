@@ -19,9 +19,8 @@ resource "aws_launch_template" "pds" {
 
   tag_specifications {
     resource_type = "instance"
-
     tags = {
-      Name = "test"
+      Name = "pds-instance"
     }
   }
 
@@ -36,21 +35,6 @@ resource "aws_key_pair" "my_key_pair" {
   public_key = var.public_key
 }
 
-data "aws_ami" "ubuntu22" {
-  most_recent = true
-  owners      = ["amazon"]
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-arm64-*"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
-}
-
 resource "aws_instance" "pds" {
   availability_zone = var.zone
   key_name          = aws_key_pair.my_key_pair.key_name
@@ -62,7 +46,16 @@ resource "aws_instance" "pds" {
   subnet_id                   = aws_subnet.pds_subnet.id
   vpc_security_group_ids      = [aws_security_group.pds_sg.id]
   associate_public_ip_address = true
-  ami                         = data.aws_ami.ubuntu22.id
+  ami                         = "ami-01f9496e9ba9ddb61"
+
+  root_block_device {
+    volume_size           = 30
+    volume_type           = "gp2"
+    delete_on_termination = false
+    tags = {
+      Name = "pds-root"
+    }
+  }
 
   cpu_options {
     core_count       = 2
@@ -73,29 +66,12 @@ resource "aws_instance" "pds" {
     Name = "pds-instance"
     PDS  = var.pds_hostname
   }
+
   lifecycle {
     ignore_changes = [
       user_data,
+      key_name
     ]
     prevent_destroy = true
   }
-}
-
-resource "aws_ebs_volume" "pds_datastore" {
-  availability_zone = var.zone
-  size              = 28
-  type              = "gp3"
-  final_snapshot    = true
-  lifecycle {
-    prevent_destroy = true
-  }
-  tags = {
-    Snapshot = "true"
-  }
-}
-
-resource "aws_volume_attachment" "pds" {
-  device_name = "/dev/xvdb"
-  volume_id   = aws_ebs_volume.pds_datastore.id
-  instance_id = aws_instance.pds.id
 }
