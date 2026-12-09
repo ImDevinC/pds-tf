@@ -36,8 +36,9 @@ resource "aws_key_pair" "my_key_pair" {
 }
 
 resource "aws_instance" "pds" {
-  availability_zone = var.zone
-  key_name          = aws_key_pair.my_key_pair.key_name
+  availability_zone    = var.zone
+  key_name             = aws_key_pair.my_key_pair.key_name
+  iam_instance_profile = aws_iam_instance_profile.pds_ssm.name
   launch_template {
     version = "$Latest"
     id      = aws_launch_template.pds.id

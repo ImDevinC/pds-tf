@@ -18,9 +18,9 @@ terraform {
   required_version = ">= 1.2.0"
 
   backend "s3" {
-    bucket         = "imdevinc-tf-storage"
-    region         = "us-west-1"
-    key            = "pds"
-    dynamodb_table = "terraform-state-lock"
+    bucket       = "imdevinc-tf-storage"
+    region       = "us-west-1"
+    key          = "pds"
+    use_lockfile = true
   }
 }
