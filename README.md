@@ -10,6 +10,21 @@ The installed PDS stores its databases, blobs, `pds.env`, Caddy configuration,
 and Compose file under `/pds`. `pds.env` contains secrets and identity keys.
 Do not put it in Git or paste its contents into logs or tickets.
 
+## S3 backup bucket
+
+`s3_backup.tf` creates the private `imdevinc-thf-triggers-backup` S3 bucket.
+Run `terraform plan` and review it before applying. The bucket uses
+S3-managed encryption, versioning, and HTTPS-only access.
+Terraform prevents bucket deletion. No lifecycle rule deletes old versions,
+so storage costs grow until you define a retention policy.
+
+The PDS instance role can upload and read backup objects, list the bucket and
+its versions, and stop failed multipart uploads. It cannot delete objects.
+This bucket does not create backups. The EBS snapshot policy in `backup.tf`
+remains separate. Set up a backup job and test restores before relying on
+the bucket. Consider cross-region copies or Object Lock if you need
+protection from account compromise or accidental deletion.
+
 ## Update the AMI without replacing PDS data
 
 **Use EC2's "Replace root volume" action with an AMI.** AWS replaces only the
