@@ -11,11 +11,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.81"
+      version = "= 6.75.0"
     }
   }
 
-  required_version = ">= 1.2.0"
+  required_version = "= 1.15.9"
 
   backend "s3" {
     bucket       = "imdevinc-tf-storage"
